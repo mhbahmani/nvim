@@ -1,0 +1,12 @@
+{
+  "plugins": {
+    "fzf-lua": {
+      "rev": "a3b5e6bebcc604d0286fffa1c4eb05b066a2a198",
+      "src": "https://github.com/ibhagwan/fzf-lua"
+    },
+    "tokyonight.nvim": {
+      "rev": "d8e9ca64c0b8e574051f14bf1486ecd12b81de89",
+      "src": "https://github.com/folke/tokyonight.nvim"
+    }
+  }
+}

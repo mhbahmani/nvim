@@ -1,0 +1,142 @@
+-- Leader key ------------------------------------------------------------
+-- Space as <leader> for our own mappings (<leader>ff = Space f f).
+-- Must be set before any mapping that uses <leader>.
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+-- Options ---------------------------------------------------------------
+
+-- Hybrid line numbers: the current line shows its real number,
+-- every other line shows its distance from the cursor (handy for 5j, 3dk, ...).
+vim.opt.number = true
+vim.opt.relativenumber = true
+
+-- Plugins ---------------------------------------------------------------
+-- vim.pack is Neovim's built-in plugin manager (0.12+). It clones plugins into
+-- ~/.local/share/nvim/site/pack/core/opt and pins versions in nvim-pack-lock.json.
+-- Update later with :lua vim.pack.update()
+vim.pack.add({
+  "https://github.com/folke/tokyonight.nvim",
+  "https://github.com/ibhagwan/fzf-lua",
+})
+
+-- Theme -----------------------------------------------------------------
+require("tokyonight").setup({
+  style = "night",     -- darkest, most saturated variant (others: storm, moon, day)
+  transparent = true,  -- don't paint a background; the terminal's shows through
+  -- YAML: without a tree-sitter parser, YAML uses Vim's old syntax groups,
+  -- and Tokyo Night paints keys and "-" in purple/blue. Give them distinct,
+  -- warmer colors from the same palette. Other languages are untouched.
+  on_highlights = function(hl, c)
+    hl.yamlMappingKey               = { fg = c.green1 }   -- keys (name:, hosts:)  teal
+    hl.yamlBlockCollectionItemStart = { fg = c.red }      -- list "-"             coral
+    hl.yamlKeyValueDelimiter        = { fg = c.comment }  -- ":"                  dim grey
+
+    -- Line numbers: Tokyo Night's default (#3b4261) is hard to read on a
+    -- transparent background. Use the light text grey; the cursor line keeps
+    -- the theme's bold orange so it still stands out.
+    hl.LineNr      = { fg = c.fg_dark }  -- #a9b1d6
+    hl.LineNrAbove = { fg = c.fg_dark }
+    hl.LineNrBelow = { fg = c.fg_dark }
+  end,
+})
+vim.cmd.colorscheme("tokyonight")
+
+-- Fuzzy finder (fzf-lua) ------------------------------------------------
+require("fzf-lua").setup({
+  -- fzf lives in ~/.fzf/bin, which is only on PATH in zsh. Fall back to the
+  -- full path so pickers also work when nvim starts outside zsh (double-click).
+  fzf_bin = vim.fn.executable("fzf") == 1 and "fzf" or vim.fn.expand("~/.fzf/bin/fzf"),
+  defaults = { file_icons = false }, -- icons need a Nerd Font; off for now
+  -- Quick Open (Ctrl-p): plain prompt instead of the project path,
+  -- and the preview below the list so the list (and its "$ @ #" guide line)
+  -- gets the full window width.
+  global = {
+    prompt = "> ",
+    cwd_prompt = false,
+    cwd_header = false,
+    winopts = { preview = { layout = "vertical", vertical = "down:45%" } },
+  },
+  keymap = {
+    builtin = {
+      true,                          -- keep all default keys, add the ones below
+      ["<C-l>"] = "focus-preview",   -- jump into the preview (then j/k, /search, gg, G...)
+    },
+  },
+})
+
+-- Coming back to the prompt from the preview: start typing right away
+-- instead of having to press `i` first.
+vim.api.nvim_create_autocmd("BufEnter", {
+  callback = function()
+    if vim.bo.filetype == "fzf" then vim.cmd.startinsert() end
+  end,
+})
+
+-- Ctrl-l switches focus:
+--   fzf preview  -> fzf prompt   (the prompt side is mapped in fzf-lua above)
+--   file tree / Changes panel -> last file window
+--   file window  -> file tree    (when the tree is open in this tab)
+-- Otherwise it keeps Neovim's default: clear search highlight + redraw.
+vim.keymap.set("n", "<C-l>", function()
+  local cur = vim.api.nvim_get_current_win()
+
+  local fzf_win = require("fzf-lua.win").__SELF()
+  if fzf_win and fzf_win.preview_winid == cur and fzf_win.fzf_winid and vim.api.nvim_win_is_valid(fzf_win.fzf_winid) then
+    vim.api.nvim_set_current_win(fzf_win.fzf_winid)
+    return
+  end
+
+  local tree = require("atelier.tree")._state()
+  local tree_open = tree and tree.win and vim.api.nvim_win_is_valid(tree.win)
+    and vim.api.nvim_win_get_buf(tree.win) == tree.buf
+  if tree_open then
+    if cur == tree.win or cur == tree.changes_win then
+      require("atelier.tree").focus_editor()
+    elseif vim.api.nvim_win_get_config(cur).relative == "" then  -- not from a popup
+      vim.api.nvim_set_current_win(tree.win)
+    end
+    return
+  end
+
+  vim.cmd("nohlsearch | diffupdate | normal! \12")
+end, { desc = "Switch focus: fzf preview/prompt, tree/file; else redraw" })
+
+local fzf = require("fzf-lua")
+vim.keymap.set("n", "<leader>ff", fzf.files,      { desc = "Find files" })
+-- resume = true: reopen with the last search text (Ctrl-u clears it for a new search)
+vim.keymap.set("n", "<leader>fg", function() fzf.live_grep({ resume = true }) end, { desc = "Grep in project" })
+vim.keymap.set("n", "<leader>fw", fzf.grep_cword, { desc = "Grep word under cursor" })
+vim.keymap.set("n", "<leader>fb", fzf.buffers,    { desc = "Open buffers" })
+vim.keymap.set("n", "<leader>fo", fzf.oldfiles,   { desc = "Recent files" })
+vim.keymap.set("n", "<leader>fh", fzf.helptags,   { desc = "Help pages" })
+vim.keymap.set("n", "<leader>fr", fzf.resume,     { desc = "Resume last picker" })
+
+-- Quick Open, like VS Code's Ctrl-p. Searches files by default; prefixes
+-- switch source: $ open buffers, @ symbols in file, # project symbols
+-- (symbols need an LSP). "name:42" opens the file at line 42 (needs fzf >= 0.59).
+-- Replaces Neovim's default Ctrl-p in normal mode, which is just "line up" (= k).
+vim.keymap.set("n", "<C-p>", fzf.global, { desc = "Quick open (files, $buffers, @symbols)" })
+
+-- Sidebar tree (lua/atelier/tree.lua) -----------------------------------
+-- Project tree on the left with git + diagnostic badges, following the
+-- current file, plus a Changes panel pinned below it in git repos. Press ?
+-- inside it for all keys. It also opens folders: `nvim .` and `:e some/dir`.
+-- Its helper modules (icons, palette, frame, find, project) are small
+-- stand-ins in lua/atelier/.
+require("atelier.tree").setup({
+  follow = true,        -- reveal and highlight the file you're editing
+  show_ignored = true,  -- show gitignored files (dimmed); I toggles
+  git = true,           -- git status badges
+})
+vim.keymap.set("n", "<leader>e", function() require("atelier.tree").toggle() end, { desc = "Toggle file tree" })
+vim.keymap.set("n", "<leader>gc", function() require("atelier.tree").focus_changes() end, { desc = "Go to git Changes panel" })
+
+-- Side panes (lua/panes.lua) --------------------------------------------
+-- The tree and fzf windows don't run ":" commands: ":" there jumps to the
+-- editor first, and quitting the last editor window quits Neovim.
+require("panes").setup()
+
+-- Markdown preview (lua/glow.lua) ---------------------------------------
+-- :Glow, or Space m p in a markdown file: render it with glow in a popup.
+require("glow").setup()
