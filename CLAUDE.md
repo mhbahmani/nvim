@@ -4,6 +4,27 @@ This repo *is* the config: `init.lua`, `lua/`, `after/`, `nvim-pack-lock.json`.
 `~/.config/nvim` is a symlink to this folder, so Neovim loads it from here.
 Built step by step and kept small: add only what is asked for, explain each line.
 
+## Rule: nothing personal in the repo
+
+The config and scripts must work for anyone who clones this repo. They must
+not contain settings that only make sense for the repo owner's machine or
+accounts:
+
+- No names, usernames, emails, hostnames, tokens, keys or other credentials.
+- No absolute or user-specific paths (`/home/<user>/…`, a personal projects
+  folder, where one person happened to install a tool). Use `$HOME` / `~`,
+  `vim.fn.stdpath()`, `PATH` lookups, or standard locations
+  (`~/.local/bin`, `/usr/local/bin`).
+- No assumptions about one person's terminal, shell, desktop, fonts or
+  installed apps. Detect them, or fall back to something that works everywhere.
+- Anything that has to be chosen per person or per machine is a default that
+  can be overridden (an environment variable in scripts, a clearly named
+  setting in Lua), never hard-coded.
+- The only allowed exception: the repo's own GitHub URL, as the default
+  source in `install.sh` and in the documented `curl` command.
+
+Personal preferences that should not be shared belong outside this repo.
+
 ## Rule: side panes don't take `:` commands
 
 Panes and windows that help the editor — the file tree, the fuzzy finder
