@@ -44,9 +44,7 @@ vim.cmd.colorscheme("tokyonight")
 
 -- Fuzzy finder (fzf-lua) ------------------------------------------------
 require("fzf-lua").setup({
-  -- fzf lives in ~/.fzf/bin, which is only on PATH in zsh. Fall back to the
-  -- full path so pickers also work when nvim starts outside zsh (double-click).
-  fzf_bin = vim.fn.executable("fzf") == 1 and "fzf" or vim.fn.expand("~/.fzf/bin/fzf"),
+  -- fzf is found on PATH (install.sh puts it in ~/.local/bin).
   defaults = { file_icons = false }, -- icons need a Nerd Font; off for now
   -- Quick Open (Ctrl-p): plain prompt instead of the project path,
   -- and the preview below the list so the list (and its "$ @ #" guide line)
