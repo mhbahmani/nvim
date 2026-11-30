@@ -10,17 +10,18 @@
 #   1. apt packages: git, curl, ripgrep, trash-cli, clipboard tool
 #   2. Neovim >= 0.12 (official release in /opt, linked to /usr/local/bin/nvim)
 #   3. fzf >= 0.59 and glow (official releases, checksum-verified, in ~/.local/bin)
-#   4. the config: cloned to ~/Projects/nvim-config when run through curl,
+#   4. the config: cloned to ~/.local/share/nvim-config when run through curl,
 #      then ~/.config/nvim is linked to it (an existing config is backed up)
 #   5. the plugins, at the versions pinned in nvim-pack-lock.json
 #
 # Environment overrides:
-#   NVIM_CONFIG_DIR   where to clone the config (default ~/Projects/nvim-config)
+#   NVIM_CONFIG_DIR   where to clone the config (default $XDG_DATA_HOME/nvim-config,
+#                     i.e. ~/.local/share/nvim-config)
 #   NVIM_CONFIG_REPO  repository to clone (default https://github.com/mhbahmani/nvim.git)
 set -euo pipefail
 
 REPO="${NVIM_CONFIG_REPO:-https://github.com/mhbahmani/nvim.git}"
-CONFIG_DIR="${NVIM_CONFIG_DIR:-$HOME/Projects/nvim-config}"
+CONFIG_DIR="${NVIM_CONFIG_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/nvim-config}"
 BIN_DIR="$HOME/.local/bin"
 MIN_NVIM="0.12.0"
 MIN_FZF="0.59.0"
