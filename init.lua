@@ -11,6 +11,13 @@ vim.g.maplocalleader = " "
 vim.opt.number = true
 vim.opt.relativenumber = true
 
+-- Clipboard -------------------------------------------------------------
+-- Ctrl-c on a selection copies it to the system clipboard ("+y), so it can
+-- be pasted in other apps. Only in visual mode: elsewhere Ctrl-c keeps its
+-- usual meaning (cancel / interrupt). Ctrl-Shift-C can't be used for this:
+-- terminals keep it for their own copy and never pass it to Neovim.
+vim.keymap.set("x", "<C-c>", '"+y', { desc = "Copy selection to system clipboard" })
+
 -- Plugins ---------------------------------------------------------------
 -- vim.pack is Neovim's built-in plugin manager (0.12+). It clones plugins into
 -- ~/.local/share/nvim/site/pack/core/opt and pins versions in nvim-pack-lock.json.
