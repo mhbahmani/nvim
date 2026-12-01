@@ -33,11 +33,12 @@ require("tokyonight").setup({
     hl.yamlKeyValueDelimiter        = { fg = c.comment }  -- ":"                  dim grey
 
     -- Line numbers: Tokyo Night's default (#3b4261) is hard to read on a
-    -- transparent background. Use the light text grey; the cursor line keeps
-    -- the theme's bold orange so it still stands out.
-    hl.LineNr      = { fg = c.fg_dark }  -- #a9b1d6
-    hl.LineNrAbove = { fg = c.fg_dark }
-    hl.LineNrBelow = { fg = c.fg_dark }
+    -- transparent background, and the text grey (#a9b1d6) blends in with the
+    -- code. Use the mid blue-grey: readable, but clearly dimmer than text.
+    -- The cursor line keeps the theme's bold orange so it still stands out.
+    hl.LineNr      = { fg = c.dark5 }  -- #737aa2
+    hl.LineNrAbove = { fg = c.dark5 }
+    hl.LineNrBelow = { fg = c.dark5 }
   end,
 })
 vim.cmd.colorscheme("tokyonight")
