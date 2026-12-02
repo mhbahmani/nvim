@@ -108,21 +108,24 @@ vim.keymap.set("n", "<C-l>", function()
   vim.cmd("nohlsearch | diffupdate | normal! \12")
 end, { desc = "Switch focus: fzf preview/prompt, tree/file; else redraw" })
 
+-- Every picker runs from the editor window (panes.from_editor): pressed in the
+-- file tree, it would otherwise open the chosen file inside the tree's column.
 local fzf = require("fzf-lua")
-vim.keymap.set("n", "<leader>ff", fzf.files,      { desc = "Find files" })
+local from_editor = require("panes").from_editor
+vim.keymap.set("n", "<leader>ff", from_editor(fzf.files),      { desc = "Find files" })
 -- resume = true: reopen with the last search text (Ctrl-u clears it for a new search)
-vim.keymap.set("n", "<leader>fg", function() fzf.live_grep({ resume = true }) end, { desc = "Grep in project" })
-vim.keymap.set("n", "<leader>fw", fzf.grep_cword, { desc = "Grep word under cursor" })
-vim.keymap.set("n", "<leader>fb", fzf.buffers,    { desc = "Open buffers" })
-vim.keymap.set("n", "<leader>fo", fzf.oldfiles,   { desc = "Recent files" })
-vim.keymap.set("n", "<leader>fh", fzf.helptags,   { desc = "Help pages" })
-vim.keymap.set("n", "<leader>fr", fzf.resume,     { desc = "Resume last picker" })
+vim.keymap.set("n", "<leader>fg", from_editor(function() fzf.live_grep({ resume = true }) end), { desc = "Grep in project" })
+vim.keymap.set("n", "<leader>fw", from_editor(fzf.grep_cword), { desc = "Grep word under cursor" })
+vim.keymap.set("n", "<leader>fb", from_editor(fzf.buffers),    { desc = "Open buffers" })
+vim.keymap.set("n", "<leader>fo", from_editor(fzf.oldfiles),   { desc = "Recent files" })
+vim.keymap.set("n", "<leader>fh", from_editor(fzf.helptags),   { desc = "Help pages" })
+vim.keymap.set("n", "<leader>fr", from_editor(fzf.resume),     { desc = "Resume last picker" })
 
 -- Quick Open, like VS Code's Ctrl-p. Searches files by default; prefixes
 -- switch source: $ open buffers, @ symbols in file, # project symbols
 -- (symbols need an LSP). "name:42" opens the file at line 42 (needs fzf >= 0.59).
 -- Replaces Neovim's default Ctrl-p in normal mode, which is just "line up" (= k).
-vim.keymap.set("n", "<C-p>", fzf.global, { desc = "Quick open (files, $buffers, @symbols)" })
+vim.keymap.set("n", "<C-p>", from_editor(fzf.global), { desc = "Quick open (files, $buffers, @symbols)" })
 
 -- Sidebar tree (lua/atelier/tree.lua) -----------------------------------
 -- Project tree on the left with git + diagnostic badges, following the

@@ -36,6 +36,9 @@ commands themselves.
   anywhere acts on the editor, never on a pane.
 - Quitting the last editor window in a tab also closes that tab's side panes,
   so `:q` / `:q!` / `:wq` quits Neovim instead of leaving a lone pane behind.
+- Anything that opens files (pickers, Quick Open, …) runs from the editor
+  window, even when its key is pressed in a side pane, so files never open
+  inside a pane's column. Wrap such keymaps with `panes.from_editor(fn)`.
 - Every new pane or window type must state whether it allows `:` commands.
   Default: **not allowed**. Allow it only when the pane really needs Ex
   commands (for example a buffer you edit and `:w` in place, which is a

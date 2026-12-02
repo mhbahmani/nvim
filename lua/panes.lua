@@ -82,6 +82,20 @@ function M.cmdline_in_editor()
   open_cmdline()
 end
 
+-- Wrap an action that opens files (a picker, Quick Open...) so it always runs
+-- from the editor window: started from a side pane, it would open the file
+-- inside that pane's column. A floating side pane is closed first.
+function M.from_editor(action)
+  return function(...)
+    local cur = api.nvim_get_current_win()
+    if M.is_side_pane(cur) then
+      if floating(cur) then api.nvim_win_close(cur, true) end
+      if M.is_side_pane() then focus_editor() end
+    end
+    return action(...)
+  end
+end
+
 function M.setup()
   -- ":" in a side pane -> command line in the editor. Elsewhere ":" behaves
   -- as usual (counts like 5: still give :.,.+4).
