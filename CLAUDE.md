@@ -63,3 +63,4 @@ Current side panes (`:` not allowed):
 | fzf-lua prompt (all pickers, `Ctrl-p`, `Space f…`) | filetype `fzf` |
 | fzf-lua preview | fzf-lua's preview window id |
 | glow markdown preview (`lua/glow.lua`, `:Glow`, `Space m p`) | `vim.w.side_pane = true`; `:` closes the popup first |
+| "Last commit" side of the git changes view (`lua/git_diff.lua`, click a marker, `Space g p`) | `vim.w.side_pane = true` |

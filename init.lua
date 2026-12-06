@@ -185,8 +185,14 @@ require("panes").setup()
 
 -- Git markers (lua/git_signs.lua) ---------------------------------------
 -- Bars next to the line numbers: green = added, blue = changed, red = removed,
--- compared with the last commit. Display only, no keymaps.
+-- compared with the last commit.
 require("git_signs").setup()
+
+-- See the changes (lua/git_diff.lua) ------------------------------------
+-- Click a marker, or Space g p: the last commit and your file side by side.
+-- The same again closes it.
+require("git_diff").setup()
+vim.keymap.set("n", "<leader>gp", from_editor(function() require("git_diff").toggle() end), { desc = "Show git changes side by side" })
 
 -- Markdown preview (lua/glow.lua) ---------------------------------------
 -- :Glow, or Space m p in a markdown file: render it with glow in a popup.
