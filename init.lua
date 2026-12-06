@@ -56,13 +56,45 @@ require("tokyonight").setup({
 vim.cmd.colorscheme("tokyonight")
 
 -- Fuzzy finder (fzf-lua) ------------------------------------------------
+-- Git status letter in front of each file: M changed, A added, R renamed,
+-- ? new (untracked). A green M is already staged; unchanged files have none.
+-- This is the command the letters come from:
+--   --short                  paths relative to the current folder, so it also
+--                            works when Neovim is started in a subfolder
+--   --untracked-files=all    every new file, not just the new folder's name
+local git_status_cmd = {
+  "git", "-c", "color.status=false", "-c", "core.quotePath=false",
+  "-c", "status.relativePaths=true", "-c", "status.branch=false",
+  "--no-optional-locks", "status", "--short", "--untracked-files=all",
+}
 require("fzf-lua").setup({
   -- fzf is found on PATH (install.sh puts it in ~/.local/bin).
   defaults = { file_icons = false }, -- icons need a Nerd Font; off for now
+  -- --tiebreak=length: on equally good matches the shortest path comes first.
+  -- fzf's own rule for paths counts the git letter as part of the path and
+  -- would list app/README.md before README.md.
+  files = {
+    git_icons = true, git_status_cmd = git_status_cmd,
+    fzf_opts = { ["--tiebreak"] = "length" },
+  },
+  grep  = { git_icons = true, git_status_cmd = git_status_cmd },
+  -- Same colors as the file tree: blue = changed, green = new.
+  git = { icons = {
+    ["M"] = { icon = "M", color = "blue" },
+    ["?"] = { icon = "?", color = "green" },
+  } },
   -- Quick Open (Ctrl-p): plain prompt instead of the project path,
   -- and the preview below the list so the list (and its "$ @ #" guide line)
   -- gets the full window width.
   global = {
+    git_icons = true,
+    git_status_cmd = git_status_cmd,
+    -- Search only the file name, not the git letter in front of it (fzf-lua
+    -- puts a special space between the two). Otherwise "^name" never matches.
+    fzf_opts = {
+      ["--delimiter"] = "[" .. require("fzf-lua.utils").nbsp .. "]", ["--nth"] = "-1..",
+      ["--tiebreak"] = "length",  -- see `files` above
+    },
     prompt = "> ",
     cwd_prompt = false,
     cwd_header = false,
