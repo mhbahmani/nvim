@@ -113,14 +113,22 @@ function M.setup()
     callback = function()
       local cur = api.nvim_get_current_win()
       if not is_editor(cur) then return end
-      -- Plain ":q" on unsaved changes will be refused; keep the panes then.
-      if vim.bo.modified and vim.fn.histget(":", -1):match("^%s*q[uit]*%s*$") then return end
       local panes = {}
       for _, win in ipairs(api.nvim_tabpage_list_wins(0)) do
         if win ~= cur and not floating(win) then
           if not M.is_side_pane(win) then return end  -- another editor window stays
           panes[#panes + 1] = win
         end
+      end
+      -- Plain ":q" with unsaved changes must be refused, and the panes stay.
+      -- Neovim only refuses by itself when no other window is left; with a pane
+      -- open it would close the file and keep the changes in a hidden buffer.
+      -- Turning 'hidden' off for this one command makes it refuse here too.
+      if #panes > 0 and vim.bo.modified and vim.fn.histget(":", -1):match("^%s*q[uit]*%s*$") then
+        local hidden = vim.o.hidden
+        vim.o.hidden = false
+        vim.schedule(function() vim.o.hidden = hidden end)
+        return
       end
       for _, win in ipairs(panes) do pcall(api.nvim_win_close, win, true) end
     end,
