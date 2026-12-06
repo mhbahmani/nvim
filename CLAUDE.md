@@ -4,6 +4,11 @@ This repo *is* the config: `init.lua`, `lua/`, `after/`, `nvim-pack-lock.json`.
 `~/.config/nvim` is a symlink to this folder, so Neovim loads it from here.
 Built step by step and kept small: add only what is asked for, explain each line.
 
+Prefer a small module in `lua/` over a plugin when the feature is easy to build
+with Neovim's own API: plugins bring features and shortcuts nobody asked for.
+Suggest a plugin only when doing it by hand would be hard, and say why. Add only
+the keymaps that were asked for.
+
 ## Rule: nothing personal in the repo
 
 The config and scripts must work for anyone who clones this repo. They must
