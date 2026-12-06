@@ -46,6 +46,11 @@ require("tokyonight").setup({
     hl.LineNr      = { fg = c.dark5 }  -- #737aa2
     hl.LineNrAbove = { fg = c.dark5 }
     hl.LineNrBelow = { fg = c.dark5 }
+
+    -- Git markers (lua/git_signs.lua)
+    hl.GitSignAdded   = { fg = c.green }
+    hl.GitSignChanged = { fg = c.blue }
+    hl.GitSignRemoved = { fg = c.red }
   end,
 })
 vim.cmd.colorscheme("tokyonight")
@@ -145,6 +150,11 @@ vim.keymap.set("n", "<leader>gc", function() require("atelier.tree").focus_chang
 -- The tree and fzf windows don't run ":" commands: ":" there jumps to the
 -- editor first, and quitting the last editor window quits Neovim.
 require("panes").setup()
+
+-- Git markers (lua/git_signs.lua) ---------------------------------------
+-- Bars next to the line numbers: green = added, blue = changed, red = removed,
+-- compared with the last commit. Display only, no keymaps.
+require("git_signs").setup()
 
 -- Markdown preview (lua/glow.lua) ---------------------------------------
 -- :Glow, or Space m p in a markdown file: render it with glow in a popup.
