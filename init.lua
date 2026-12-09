@@ -51,6 +51,14 @@ require("tokyonight").setup({
     hl.GitSignAdded   = { fg = c.green }
     hl.GitSignChanged = { fg = c.blue }
     hl.GitSignRemoved = { fg = c.red }
+
+    -- Side-by-side changes view (lua/git_diff.lua): GitHub's dark diff
+    -- colors instead of the theme's heavy diff blocks.
+    hl.GitDiffAdded   = { bg = "#1f3a2b" }  -- line only in your file: deep green
+    hl.GitDiffRemoved = { bg = "#3d2228" }  -- line only in the last commit: deep red
+    hl.GitDiffChanged = { bg = "#232a3a" }  -- line changed on both sides: dark blue
+    hl.GitDiffText    = { bg = "#33507a" }  -- the changed part of that line
+    hl.GitDiffFiller  = {}                  -- empty space opposite a line
   end,
 })
 vim.cmd.colorscheme("tokyonight")
