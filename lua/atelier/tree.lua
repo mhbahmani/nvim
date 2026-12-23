@@ -485,7 +485,9 @@ render = function(tree, focus)
         put(l, arm, "AtelierTreeRail")
       end
       if entry.dir then
-        put(l, (expanded and icons.ui.fold_open or icons.ui.fold_closed) .. " ", "AtelierTreeChevron")
+        -- With icons, the open/closed folder icon already shows the state.
+        if not nerd then put(l, (expanded and icons.ui.fold_open or icons.ui.fold_closed) .. " ", "AtelierTreeChevron") end
+        if nerd and width >= 12 then put(l, "─ ", "AtelierTreeRail") end  -- line up with files
       elseif width >= 12 then
         put(l, nerd and "─ " or "- ", "AtelierTreeRail")
       end
@@ -937,7 +939,7 @@ local help = {
   { "Move around", {
     { "<CR>", "Open file / fold folder" }, { "l  h", "Expand / go to parent" },
     { "p", "Preview file (stay here)" }, { "-", "Browse parent folder" },
-    { "=", "Return to project root" }, { "C", "Open folder as project" }, { "f", "Find files in folder" },
+    { "=", "Return to project root" }, { "C", "Open folder as project" }, { "<C-p>", "Find files in this folder" },
     { "]g  [g", "Next / previous change" }, { "W", "Collapse all" },
     { "<Tab>", "Tree <-> Changes panel" },
   } },
@@ -1103,7 +1105,7 @@ bindings = function(tree, buf)
     local project = require("atelier.project")
     if project.open(node.path) == tree.tab then M.open(project.root(), true) end
   end, "Open selected folder as project")
-  map({ "f" }, function()
+  map({ "<C-p>" }, function()
     local node = current_row(tree)
     local dir = node and node_dir(node) or tree.root
     require("atelier.find").files(dir, M.open_file)
@@ -1328,6 +1330,17 @@ function M.toggle()
   if visible(tree) then close(tree) else M.open() end
 end
 
+-- Open the tree, or move to it when it's already open (never closes it).
+function M.focus()
+  local tree = tabs[api.nvim_get_current_tabpage()]
+  local win = api.nvim_get_current_win()
+  if visible(tree) and (win == tree.win or win == tree.changes_win) then
+    api.nvim_set_current_win(tree.win)
+  else
+    M.open()  -- opens it, or jumps to it and shows the current file
+  end
+end
+
 -- Jump into the Changes panel, opening the tree first if needed.
 function M.focus_changes()
   local tree = tabs[api.nvim_get_current_tabpage()]
@@ -1365,8 +1378,8 @@ local function define_highlights(c)
   return {
     AtelierTreeHeader = { fg = c.sidebar, bg = c.mint, bold = true },
     AtelierTreeRoot = { fg = c.gold, bold = true },
-    AtelierTreeDir = { fg = blend(c.mint, c.text, 0.4) },
-    AtelierTreeDirOpen = { fg = c.paper, bold = true },
+    AtelierTreeDir = { fg = c.accent },
+    AtelierTreeDirOpen = { fg = c.accent, bold = true },
     AtelierTreeSelection = { bg = blend(c.accent, c.sidebar, 0.14) },
     AtelierTreeLocation = { fg = c.number },
     AtelierTreeRail = { fg = c.guide },

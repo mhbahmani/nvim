@@ -178,12 +178,19 @@ vim.keymap.set("n", "<C-p>", from_editor(fzf.global), { desc = "Quick open (file
 -- inside it for all keys. It also opens folders: `nvim .` and `:e some/dir`.
 -- Its helper modules (icons, palette, frame, find, project) are small
 -- stand-ins in lua/atelier/.
+-- File-type icons and curved lines in the tree need a Nerd Font, or the Nerd
+-- Fonts symbols font next to your usual one (install.sh installs it). Set this
+-- to false without one: the tree then uses plain characters.
+vim.g.nerd_font = true
 require("atelier.tree").setup({
   follow = true,        -- reveal and highlight the file you're editing
   show_ignored = true,  -- show gitignored files (dimmed); I toggles
   git = true,           -- git status badges
 })
 vim.keymap.set("n", "<leader>e", function() require("atelier.tree").toggle() end, { desc = "Toggle file tree" })
+vim.keymap.set("n", "<leader>ff", function() require("atelier.tree").focus() end, { desc = "Open / go to file tree" })
+-- Inside the tree, Ctrl-p searches the folder under the cursor instead of the
+-- whole project (a key of the tree itself, see `?` there).
 vim.keymap.set("n", "<leader>gc", function() require("atelier.tree").focus_changes() end, { desc = "Go to git Changes panel" })
 
 -- Side panes (lua/panes.lua) --------------------------------------------
@@ -201,6 +208,22 @@ require("git_signs").setup()
 -- The same again closes it.
 require("git_diff").setup()
 vim.keymap.set("n", "<leader>gp", from_editor(function() require("git_diff").toggle() end), { desc = "Show git changes side by side" })
+
+-- Markdown: strikethrough only for ~~text~~ -----------------------------
+-- Neovim's markdown highlighting also treats a single ~ as strikethrough, so
+-- paths like ~/config draw a line through everything up to the next ~, even
+-- across lines. Load the built-in highlight rules, but only strike through text
+-- wrapped in double tildes. If a future Neovim changes that rule, its own
+-- version is kept as it is.
+do
+  local file = vim.treesitter.query.get_files("markdown_inline", "highlights")[1]
+  local rules = file and table.concat(vim.fn.readfile(file), "\n")
+  local default = "(strikethrough) @markup.strikethrough"
+  if rules and rules:find(default, 1, true) then
+    local double_only = '((strikethrough) @markup.strikethrough (#lua-match? @markup.strikethrough "^~~.*~~$"))'
+    vim.treesitter.query.set("markdown_inline", "highlights", (rules:gsub(vim.pesc(default), double_only)))
+  end
+end
 
 -- Markdown preview (lua/glow.lua) ---------------------------------------
 -- :Glow, or Space m p in a markdown file: render it with glow in a popup.
