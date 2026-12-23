@@ -9,7 +9,9 @@
 # What it does:
 #   1. apt packages: git, curl, ripgrep, trash-cli, clipboard tool
 #   2. Neovim >= 0.12 (official release in /opt, linked to /usr/local/bin/nvim)
-#   3. fzf >= 0.59 and glow (official releases, checksum-verified, in ~/.local/bin)
+#   3. fzf >= 0.59 and glow (official releases, checksum-verified, in ~/.local/bin),
+#      and the Nerd Fonts symbols font for the file tree's icons (~/.local/share/fonts,
+#      plus its font rule in ~/.config/fontconfig/conf.d)
 #   4. the config: cloned to ~/.local/share/nvim-config when run through curl,
 #      then ~/.config/nvim is linked to it (an existing config is backed up)
 #   5. the plugins, at the versions pinned in nvim-pack-lock.json
@@ -56,7 +58,7 @@ case "$(uname -m)" in
 esac
 
 # 1. System packages ------------------------------------------------------
-packages=(git curl ripgrep trash-cli)
+packages=(git curl ripgrep trash-cli xz-utils fontconfig)
 if [ "${XDG_SESSION_TYPE:-}" = wayland ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
   packages+=(wl-clipboard)   # "+y / "+p on Wayland
 else
@@ -125,6 +127,35 @@ else
   verify "$TMP/$name.tar.gz" "$TMP/glow-sums.txt"
   tar -xzf "$TMP/$name.tar.gz" -C "$TMP"
   install -m 755 "$TMP/$name/glow" "$BIN_DIR/glow"
+fi
+
+# Icons for the file tree: Nerd Fonts' symbols-only font. Your terminal keeps
+# its own font for text and takes just the icons from this one. Skipped when a
+# Nerd Font is already installed.
+if ! command -v fc-list >/dev/null; then
+  warn "fontconfig not found; skipping the icon font (set vim.g.nerd_font = false in init.lua)"
+elif fc-list | grep -qi "nerd font"; then
+  info "A Nerd Font is already installed"
+else
+  tag=$(latest_tag ryanoasis/nerd-fonts)
+  info "Installing the Nerd Fonts symbols font ($tag)"
+  base="https://github.com/ryanoasis/nerd-fonts/releases/download/$tag"
+  curl -fsSL -o "$TMP/NerdFontsSymbolsOnly.tar.xz" "$base/NerdFontsSymbolsOnly.tar.xz"
+  curl -fsSL -o "$TMP/nf-sums.txt" "$base/SHA-256.txt"
+  verify "$TMP/NerdFontsSymbolsOnly.tar.xz" "$TMP/nf-sums.txt"
+  font_dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/NerdFontsSymbolsOnly"
+  mkdir -p "$font_dir"
+  tar -xJf "$TMP/NerdFontsSymbolsOnly.tar.xz" -C "$TMP" SymbolsNerdFontMono-Regular.ttf 10-nerd-font-symbols.conf
+  install -m 644 "$TMP/SymbolsNerdFontMono-Regular.ttf" "$font_dir/"
+  # The font's own rule: for icon characters, ask this font before others
+  # (some fonts, like OpenSymbol, have different symbols at the same codes).
+  # Pointed at the "Mono" variant installed above, sized to one terminal cell.
+  rule_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d"
+  mkdir -p "$rule_dir"
+  sed 's|<family>Symbols Nerd Font</family>|<family>Symbols Nerd Font Mono</family>|' \
+    "$TMP/10-nerd-font-symbols.conf" > "$rule_dir/10-nerd-font-symbols.conf"
+  fc-cache -f >/dev/null
+  info "Restart your terminal to see the icons"
 fi
 
 case ":$PATH:" in

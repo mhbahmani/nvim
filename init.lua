@@ -178,6 +178,10 @@ vim.keymap.set("n", "<C-p>", from_editor(fzf.global), { desc = "Quick open (file
 -- inside it for all keys. It also opens folders: `nvim .` and `:e some/dir`.
 -- Its helper modules (icons, palette, frame, find, project) are small
 -- stand-ins in lua/atelier/.
+-- File-type icons and curved lines in the tree need a Nerd Font, or the Nerd
+-- Fonts symbols font next to your usual one (install.sh installs it). Set this
+-- to false without one: the tree then uses plain characters.
+vim.g.nerd_font = true
 require("atelier.tree").setup({
   follow = true,        -- reveal and highlight the file you're editing
   show_ignored = true,  -- show gitignored files (dimmed); I toggles

@@ -485,7 +485,9 @@ render = function(tree, focus)
         put(l, arm, "AtelierTreeRail")
       end
       if entry.dir then
-        put(l, (expanded and icons.ui.fold_open or icons.ui.fold_closed) .. " ", "AtelierTreeChevron")
+        -- With icons, the open/closed folder icon already shows the state.
+        if not nerd then put(l, (expanded and icons.ui.fold_open or icons.ui.fold_closed) .. " ", "AtelierTreeChevron") end
+        if nerd and width >= 12 then put(l, "─ ", "AtelierTreeRail") end  -- line up with files
       elseif width >= 12 then
         put(l, nerd and "─ " or "- ", "AtelierTreeRail")
       end
@@ -1365,8 +1367,8 @@ local function define_highlights(c)
   return {
     AtelierTreeHeader = { fg = c.sidebar, bg = c.mint, bold = true },
     AtelierTreeRoot = { fg = c.gold, bold = true },
-    AtelierTreeDir = { fg = blend(c.mint, c.text, 0.4) },
-    AtelierTreeDirOpen = { fg = c.paper, bold = true },
+    AtelierTreeDir = { fg = c.accent },
+    AtelierTreeDirOpen = { fg = c.accent, bold = true },
     AtelierTreeSelection = { bg = blend(c.accent, c.sidebar, 0.14) },
     AtelierTreeLocation = { fg = c.number },
     AtelierTreeRail = { fg = c.guide },
