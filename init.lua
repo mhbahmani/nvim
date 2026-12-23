@@ -202,6 +202,22 @@ require("git_signs").setup()
 require("git_diff").setup()
 vim.keymap.set("n", "<leader>gp", from_editor(function() require("git_diff").toggle() end), { desc = "Show git changes side by side" })
 
+-- Markdown: strikethrough only for ~~text~~ -----------------------------
+-- Neovim's markdown highlighting also treats a single ~ as strikethrough, so
+-- paths like ~/config draw a line through everything up to the next ~, even
+-- across lines. Load the built-in highlight rules, but only strike through text
+-- wrapped in double tildes. If a future Neovim changes that rule, its own
+-- version is kept as it is.
+do
+  local file = vim.treesitter.query.get_files("markdown_inline", "highlights")[1]
+  local rules = file and table.concat(vim.fn.readfile(file), "\n")
+  local default = "(strikethrough) @markup.strikethrough"
+  if rules and rules:find(default, 1, true) then
+    local double_only = '((strikethrough) @markup.strikethrough (#lua-match? @markup.strikethrough "^~~.*~~$"))'
+    vim.treesitter.query.set("markdown_inline", "highlights", (rules:gsub(vim.pesc(default), double_only)))
+  end
+end
+
 -- Markdown preview (lua/glow.lua) ---------------------------------------
 -- :Glow, or Space m p in a markdown file: render it with glow in a popup.
 require("glow").setup()
