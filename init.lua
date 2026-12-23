@@ -188,6 +188,9 @@ require("atelier.tree").setup({
   git = true,           -- git status badges
 })
 vim.keymap.set("n", "<leader>e", function() require("atelier.tree").toggle() end, { desc = "Toggle file tree" })
+vim.keymap.set("n", "<leader>ff", function() require("atelier.tree").focus() end, { desc = "Open / go to file tree" })
+-- Inside the tree, Ctrl-p searches the folder under the cursor instead of the
+-- whole project (a key of the tree itself, see `?` there).
 vim.keymap.set("n", "<leader>gc", function() require("atelier.tree").focus_changes() end, { desc = "Go to git Changes panel" })
 
 -- Side panes (lua/panes.lua) --------------------------------------------

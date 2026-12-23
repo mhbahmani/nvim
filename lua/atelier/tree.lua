@@ -939,7 +939,7 @@ local help = {
   { "Move around", {
     { "<CR>", "Open file / fold folder" }, { "l  h", "Expand / go to parent" },
     { "p", "Preview file (stay here)" }, { "-", "Browse parent folder" },
-    { "=", "Return to project root" }, { "C", "Open folder as project" }, { "f", "Find files in folder" },
+    { "=", "Return to project root" }, { "C", "Open folder as project" }, { "<C-p>", "Find files in this folder" },
     { "]g  [g", "Next / previous change" }, { "W", "Collapse all" },
     { "<Tab>", "Tree <-> Changes panel" },
   } },
@@ -1105,7 +1105,7 @@ bindings = function(tree, buf)
     local project = require("atelier.project")
     if project.open(node.path) == tree.tab then M.open(project.root(), true) end
   end, "Open selected folder as project")
-  map({ "f" }, function()
+  map({ "<C-p>" }, function()
     local node = current_row(tree)
     local dir = node and node_dir(node) or tree.root
     require("atelier.find").files(dir, M.open_file)
@@ -1328,6 +1328,17 @@ end
 function M.toggle()
   local tree = tabs[api.nvim_get_current_tabpage()]
   if visible(tree) then close(tree) else M.open() end
+end
+
+-- Open the tree, or move to it when it's already open (never closes it).
+function M.focus()
+  local tree = tabs[api.nvim_get_current_tabpage()]
+  local win = api.nvim_get_current_win()
+  if visible(tree) and (win == tree.win or win == tree.changes_win) then
+    api.nvim_set_current_win(tree.win)
+  else
+    M.open()  -- opens it, or jumps to it and shows the current file
+  end
 end
 
 -- Jump into the Changes panel, opening the tree first if needed.
