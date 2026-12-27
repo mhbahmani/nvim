@@ -25,6 +25,7 @@ vim.keymap.set("x", "<C-c>", '"+y', { desc = "Copy selection to system clipboard
 vim.pack.add({
   "https://github.com/folke/tokyonight.nvim",
   "https://github.com/ibhagwan/fzf-lua",
+  "https://github.com/hat0uma/csvview.nvim",
 })
 
 -- Theme -----------------------------------------------------------------
@@ -208,6 +209,34 @@ require("git_signs").setup()
 -- The same again closes it.
 require("git_diff").setup()
 vim.keymap.set("n", "<leader>gp", from_editor(function() require("git_diff").toggle() end), { desc = "Show git changes side by side" })
+
+-- CSV / TSV (csvview.nvim) ---------------------------------------------
+-- Columns lined up like a table, each column in its own color, and the header
+-- row stays at the top while scrolling. Only the display changes: the file
+-- keeps its commas. :CsvViewToggle turns it off and on for a file.
+-- Shortcuts, only inside CSV/TSV files (csvview has no others):
+--   cif / dif / yif / vif   change / empty / copy / select one cell (af: with its comma)
+--   Tab / Shift-Tab         end of the next / previous cell
+--   Enter / Shift-Enter     same column, next / previous row
+require("csvview").setup({
+  view = {
+    display_mode = "border",                 -- show the separator as │
+    sticky_header = { enabled = true, separator = "─" },
+  },
+  keymaps = {
+    textobject_field_inner = { "if", mode = { "o", "x" } },
+    textobject_field_outer = { "af", mode = { "o", "x" } },
+    jump_next_field_end = { "<Tab>", mode = { "n", "v" } },
+    jump_prev_field_end = { "<S-Tab>", mode = { "n", "v" } },
+    jump_next_row = { "<Enter>", mode = { "n", "v" } },
+    jump_prev_row = { "<S-Enter>", mode = { "n", "v" } },
+  },
+})
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "csv", "tsv" },
+  group = vim.api.nvim_create_augroup("CsvView", { clear = true }),
+  callback = function(ev) require("csvview").enable(ev.buf) end,
+})
 
 -- Markdown: strikethrough only for ~~text~~ -----------------------------
 -- Neovim's markdown highlighting also treats a single ~ as strikethrough, so

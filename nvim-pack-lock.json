@@ -1,5 +1,9 @@
 {
   "plugins": {
+    "csvview.nvim": {
+      "rev": "f61cdcd2053f23df2620cc4f2c6b15bcd19725fa",
+      "src": "https://github.com/hat0uma/csvview.nvim"
+    },
     "fzf-lua": {
       "rev": "a3b5e6bebcc604d0286fffa1c4eb05b066a2a198",
       "src": "https://github.com/ibhagwan/fzf-lua"
