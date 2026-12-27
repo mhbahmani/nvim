@@ -20,6 +20,7 @@ local api = vim.api
 M.side_filetypes = {
   ["atelier-tree"] = true,  -- lua/atelier/tree.lua (Space e)
   ["fzf"] = true,           -- fzf-lua prompt, when in normal mode
+  ["csvview-info"] = true,  -- csvview's :CsvViewInfo popup
 }
 
 local function fzf_win()
